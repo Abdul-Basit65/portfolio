@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abdul Basit — Web Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050508;--bg2:#0d0d14;--bg3:#13131e;
+  --surface:#16161f;--surface2:#1e1e2a;
+  --accent:#7c6fff;--accent2:#ff6b9d;--accent3:#00d9a7;
+  --text:#f0eff8;--text2:#9593b0;--text3:#5e5c7a;
+  --border:rgba(255,255,255,0.07);--border2:rgba(124,111,255,0.3);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none}
+
+/* Cursor */
+#cursor,#cursor-trail{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#cursor{width:10px;height:10px;background:var(--accent);mix-blend-mode:screen;transition:width .2s,height .2s}
+#cursor-trail{width:36px;height:36px;border:1.5px solid rgba(124,111,255,0.4);z-index:9998;transition:left .1s ease,top .1s ease}
+@media(hover:none){#cursor,#cursor-trail{display:none}body{cursor:auto}}
+
+/* Noise */
+body::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.35}
+
+/* Orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(124,111,255,.12),transparent 70%);top:-100px;left:-150px;animation:oF1 20s ease-in-out infinite}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(255,107,157,.08),transparent 70%);bottom:20%;right:-100px;animation:oF2 25s ease-in-out infinite}
+.orb3{width:400px;height:400px;background:radial-gradient(circle,rgba(0,217,167,.07),transparent 70%);top:50%;left:40%;animation:oF3 30s ease-in-out infinite}
+@keyframes oF1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,80px)}}
+@keyframes oF2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-60px)}}
+@keyframes oF3{0%,100%{transform:translate(0,0)}33%{transform:translate(40px,-40px)}66%{transform:translate(-30px,50px)}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 3rem;background:rgba(5,5,8,.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:padding .3s}
+nav.scrolled{padding:.75rem 3rem}
+.nav-logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;letter-spacing:-.02em;text-decoration:none;color:var(--text)}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.87rem;transition:color .25s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1.5px;background:var(--accent);transition:width .3s}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:var(--accent);color:#fff;border:none;padding:.52rem 1.25rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all .3s}
+.nav-cta:hover{background:#9585ff;box-shadow:0 8px 28px rgba(124,111,255,.4)}
+
+/* Hamburger */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:5px;background:none;border:none;z-index:210}
+.hamburger span{display:block;width:24px;height:2px;background:var(--text);border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* Mobile menu overlay */
+.mob-menu{display:none;position:fixed;inset:0;background:rgba(5,5,8,.97);z-index:190;flex-direction:column;align-items:center;justify-content:center;gap:1.75rem;opacity:0;pointer-events:none;transition:opacity .3s}
+.mob-menu.open{opacity:1;pointer-events:all}
+.mob-menu a{color:var(--text);text-decoration:none;font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:700;transition:color .2s}
+.mob-menu a:hover{color:var(--accent)}
+.mob-menu .mcta{background:var(--accent);color:#fff;padding:.65rem 2rem;border-radius:50px;font-size:1rem;font-family:'DM Sans',sans-serif;margin-top:.5rem}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.25rem}
+  nav.scrolled{padding:.75rem 1.25rem}
+  .nav-links,.nav-cta{display:none}
+  .hamburger{display:flex}
+  .mob-menu{display:flex}
+}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;padding:7rem 3rem 4rem;position:relative}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(124,111,255,.1);border:1px solid rgba(124,111,255,.25);padding:.33rem 1rem;border-radius:50px;margin-bottom:1.4rem;font-size:.77rem;color:var(--accent);font-weight:500;letter-spacing:.05em;animation:fU .7s ease both}
+.bdot{width:6px;height:6px;background:var(--accent3);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5);opacity:.7}}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.8rem,5.5vw,5.5rem);font-weight:800;line-height:1.04;letter-spacing:-.03em;animation:fU .7s .1s ease both}
+.hero-title .line{display:block}
+.hero-title .ac{color:transparent;-webkit-text-stroke:1.5px var(--accent)}
+.hero-title .hl{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{margin:1.4rem 0 2.4rem;color:var(--text2);font-size:1rem;line-height:1.75;animation:fU .7s .2s ease both}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;animation:fU .7s .3s ease both}
+.btn-p{background:var(--accent);color:#fff;padding:.8rem 1.75rem;border-radius:50px;text-decoration:none;font-weight:500;font-size:.9rem;transition:all .3s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-p:hover{background:#9585ff;transform:translateY(-2px);box-shadow:0 12px 38px rgba(124,111,255,.45)}
+.btn-o{background:transparent;color:var(--text);padding:.8rem 1.75rem;border-radius:50px;border:1px solid var(--border2);text-decoration:none;font-weight:500;font-size:.9rem;transition:all .3s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-o:hover{background:rgba(124,111,255,.08);border-color:var(--accent);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:2rem;margin-top:2.75rem;flex-wrap:wrap;animation:fU .7s .4s ease both}
+.snum{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;letter-spacing:-.03em}
+.snum span{color:var(--accent)}
+.slbl{font-size:.73rem;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-top:.1rem}
+
+/* Avatar */
+.hero-vis{display:flex;align-items:center;justify-content:center;animation:fU .7s .15s ease both}
+.av-wrap{position:relative}
+.av-ring{width:310px;height:310px;border-radius:50%;background:conic-gradient(from 0deg,var(--accent),var(--accent2),var(--accent3),var(--accent));padding:3px;animation:spin 8s linear infinite}
+.av-inner{width:100%;height:100%;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center}
+.av-init{font-family:'Syne',sans-serif;font-size:5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.fp{position:absolute;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:.52rem .95rem;display:flex;align-items:center;gap:.42rem;font-size:.74rem;font-weight:500;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.fp1{top:8%;right:-5px;animation:flt 3s ease-in-out infinite}
+.fp2{bottom:12%;left:-15px;animation:flt 3.5s .5s ease-in-out infinite}
+.fp3{top:52%;right:-25px;animation:flt 4s 1s ease-in-out infinite}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pd{width:7px;height:7px;border-radius:50%}
+.pd.g{background:var(--accent3)}.pd.p{background:var(--accent)}.pd.k{background:var(--accent2)}
+@keyframes fU{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+/* SHARED */
+section{position:relative;z-index:2}
+.si{max-width:1200px;margin:0 auto;padding:5rem 3rem}
+.sl{font-size:.71rem;font-weight:500;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.55rem;display:block}
+.st{font-family:'Syne',sans-serif;font-size:clamp(1.75rem,3.5vw,2.75rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:.85rem}
+.st span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ss{color:var(--text2);font-size:.93rem;line-height:1.7;max-width:540px}
+.dv{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);max-width:1200px;margin:0 auto}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
+.rv.on{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* SKILLS */
+#skills{background:var(--bg)}
+.skgr{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.5rem}
+.skc{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.65rem;transition:all .3s;position:relative;overflow:hidden}
+.skc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,111,255,.05),transparent);opacity:0;transition:opacity .3s}
+.skc:hover{border-color:rgba(124,111,255,.3);transform:translateY(-4px);box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.skc:hover::before{opacity:1}
+.skico{font-size:1.75rem;margin-bottom:.8rem}
+.sktit{font-family:'Syne',sans-serif;font-size:.98rem;font-weight:700;margin-bottom:.4rem}
+.skdesc{color:var(--text2);font-size:.81rem;line-height:1.6}
+.tgs{display:flex;flex-wrap:wrap;gap:.38rem;margin-top:.85rem}
+.tg{padding:.2rem .6rem;border-radius:50px;font-size:.7rem;font-weight:500}
+.tg.p{background:rgba(124,111,255,.1);border:1px solid rgba(124,111,255,.2);color:var(--accent)}
+.tg.g{background:rgba(0,217,167,.08);border:1px solid rgba(0,217,167,.2);color:var(--accent3)}
+.tg.k{background:rgba(255,107,157,.08);border:1px solid rgba(255,107,157,.2);color:var(--accent2)}
+
+/* EXPERIENCE */
+#experience{background:var(--bg2)}
+.tl{margin-top:2.5rem;position:relative}
+.tl::before{content:'';position:absolute;left:15px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--accent),var(--accent2),transparent)}
+.exp{padding-left:3.1rem;padding-bottom:2.5rem;position:relative}
+.edot{position:absolute;left:7px;top:4px;width:17px;height:17px;border-radius:50%;border:2px solid var(--accent);background:var(--bg2)}
+.edot::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
+.exp:last-child .edot{border-color:var(--text3)}.exp:last-child .edot::after{background:var(--text3);animation:none}
+.emeta{display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:.42rem}
+.ep{font-size:.73rem;background:rgba(124,111,255,.1);color:var(--accent);border:1px solid rgba(124,111,255,.2);padding:.17rem .62rem;border-radius:50px;font-weight:500}
+.er{font-size:.73rem;background:rgba(0,217,167,.08);color:var(--accent3);border:1px solid rgba(0,217,167,.2);padding:.17rem .62rem;border-radius:50px;font-weight:500}
+.erole{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.22rem}
+.eco{color:var(--text2);font-size:.85rem;margin-bottom:.8rem}
+.eul{list-style:none}
+.eul li{color:var(--text2);font-size:.84rem;padding:.25rem 0 .25rem 1.1rem;position:relative;line-height:1.6}
+.eul li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:.76rem}
+
+/* PROJECTS */
+#projects{background:var(--bg)}
+.phd{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:2.5rem}
+.tabs{display:flex;gap:.35rem;background:var(--surface);padding:.28rem;border-radius:50px;border:1px solid var(--border);flex-wrap:wrap}
+.tab{padding:.36rem .95rem;border-radius:50px;border:none;background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;cursor:pointer;transition:all .25s;white-space:nowrap}
+.tab.active{background:var(--accent);color:#fff}
+.pgr{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.pc{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:all .35s;display:none}
+.pc.vis{display:block;animation:fU .45s ease both}
+.pc:hover{border-color:rgba(124,111,255,.3);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.pt{height:165px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.ptbg{position:absolute;inset:0}
+.ptb{position:absolute;top:10px;left:10px;display:flex;gap:.32rem;flex-wrap:wrap}
+.pb{font-size:.64rem;font-weight:600;padding:.18rem .58rem;border-radius:50px;text-transform:uppercase;letter-spacing:.04em}
+.pb.wp{background:rgba(0,130,72,.2);color:#00d982;border:1px solid rgba(0,200,100,.2)}
+.pb.sp{background:rgba(255,107,157,.15);color:var(--accent2);border:1px solid rgba(255,107,157,.2)}
+.pb.sc{background:rgba(0,217,167,.12);color:var(--accent3);border:1px solid rgba(0,217,167,.2)}
+.ptico{z-index:1;width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.ptnum{position:absolute;bottom:-8px;right:10px;font-family:'Syne',sans-serif;font-size:4.2rem;font-weight:800;opacity:.07;line-height:1}
+.pbd{padding:1.2rem}
+.pbn{font-family:'Syne',sans-serif;font-size:.97rem;font-weight:700;margin-bottom:.32rem}
+.pdc{color:var(--text2);font-size:.79rem;line-height:1.6;margin-bottom:.85rem}
+.pft{display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.35rem}
+.plnk{display:inline-flex;align-items:center;gap:.32rem;font-size:.76rem;color:var(--accent);font-weight:500;text-decoration:none;transition:gap .2s}
+.plnk:hover{gap:.55rem}
+.ptech{display:flex;gap:.32rem;flex-wrap:wrap}
+.ptech span{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.16rem .48rem;font-size:.68rem;color:var(--text2)}
+
+/* FREELANCE */
+#freelance{background:var(--bg2)}
+.flgr{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:2.5rem}
+.flc{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.85rem;transition:all .3s}
+.flc:hover{border-color:var(--border2);transform:translateY(-3px)}
+.fltop{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1.1rem}
+.flico{width:50px;height:50px;border-radius:13px;background:rgba(124,111,255,.1);border:1px solid rgba(124,111,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;margin-top:.1rem}
+.fltit{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;line-height:1.3;margin-bottom:.2rem}
+.fltype{font-size:.7rem;color:var(--accent3);font-weight:500}
+.flobj{color:var(--text2);font-size:.83rem;line-height:1.65;margin-bottom:.9rem}
+.flach{list-style:none;margin-bottom:1.1rem}
+.flach li{color:var(--text2);font-size:.81rem;padding:.22rem 0 .22rem 1rem;position:relative;line-height:1.55}
+.flach li::before{content:'✓';position:absolute;left:0;color:var(--accent3);font-size:.76rem}
+.flst{display:flex;flex-wrap:wrap;gap:.38rem}
+.flst span{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.18rem .52rem;font-size:.7rem;color:var(--text2)}
+
+/* NUMBERS */
+#numbers{background:var(--bg)}
+.ngr{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-top:2.5rem}
+.nc{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2rem;text-align:center;transition:all .3s}
+.nc:hover{border-color:var(--border2);transform:translateY(-3px)}
+.nv{font-family:'Syne',sans-serif;font-size:2.75rem;font-weight:800;line-height:1;margin-bottom:.35rem}
+.nv.pu{color:var(--accent)}.nv.gr{color:var(--accent3)}.nv.pk{color:var(--accent2)}
+.np{font-size:1.3rem;font-weight:700}
+.nl{color:var(--text2);font-size:.81rem;line-height:1.4}
+
+/* EDUCATION */
+#education{background:var(--bg2)}
+.edgr{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.5rem}
+.edc{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.65rem;transition:all .3s}
+.edc:hover{border-color:var(--border2)}
+.edtype{font-size:.68rem;font-weight:600;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem}
+.edtit{font-family:'Syne',sans-serif;font-size:.97rem;font-weight:700;margin-bottom:.32rem;line-height:1.3}
+.edsch{color:var(--text2);font-size:.81rem;margin-bottom:.38rem}
+.edper{font-size:.73rem;color:var(--text3)}
+
+/* CONTACT */
+#contact{background:var(--bg)}
+.conw{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.conitems{display:flex;flex-direction:column;gap:.9rem;margin-top:1.65rem}
+.coni{display:flex;align-items:center;gap:.85rem;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;text-decoration:none;color:var(--text);transition:all .3s}
+.coni:hover{border-color:var(--border2);background:rgba(124,111,255,.05);transform:translateX(4px)}
+.conico{width:36px;height:36px;border-radius:9px;background:rgba(124,111,255,.1);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.conlbl{font-size:.68rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase}
+.conval{font-size:.85rem;font-weight:500;margin-top:.06rem}
+.concta{background:linear-gradient(135deg,var(--surface),var(--bg3));border:1px solid var(--border);border-radius:22px;padding:2.4rem}
+.conctit{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:.65rem;line-height:1.2}
+.concsu{color:var(--text2);margin-bottom:1.4rem;font-size:.87rem;line-height:1.7}
+.conbtn{display:inline-flex;align-items:center;gap:.42rem;background:var(--accent);color:#fff;padding:.82rem 1.8rem;border-radius:50px;text-decoration:none;font-weight:500;font-size:.9rem;transition:all .3s}
+.conbtn:hover{background:#9585ff;transform:translateY(-2px);box-shadow:0 12px 38px rgba(124,111,255,.4)}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:1.65rem 3rem;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;flex-wrap:wrap;gap:.75rem}
+.fbr{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800}
+.fbr span{color:var(--accent)}
+.fcp{color:var(--text3);font-size:.78rem}
+.flks{display:flex;gap:1.2rem}
+.flks a{color:var(--text3);text-decoration:none;font-size:.78rem;transition:color .25s}
+.flks a:hover{color:var(--accent)}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:10px}
+
+/* ═══════════════════════
+   RESPONSIVE
+═══════════════════════ */
+@media(max-width:1100px){
+  .skgr{grid-template-columns:repeat(2,1fr)}
+  .pgr{grid-template-columns:repeat(2,1fr)}
+  .ngr{grid-template-columns:repeat(2,1fr)}
+  .edgr{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .si{padding:3.5rem 1.2rem}
+  footer{padding:1.25rem 1.2rem}
+
+  /* Hero */
+  #hero{padding:5.5rem 1.2rem 3rem}
+  .hero-inner{grid-template-columns:1fr;gap:2.5rem;text-align:center}
+  .hero-sub{margin:1.2rem auto 2rem}
+  .hero-actions{justify-content:center}
+  .hero-stats{justify-content:center;gap:1.5rem}
+  .hero-vis{order:-1}
+  .av-ring{width:210px;height:210px}
+  .av-init{font-size:3.2rem}
+  .fp{display:none}
+
+  /* All grids → 1 col */
+  .skgr,.pgr,.flgr,.conw,.edgr,.ngr{grid-template-columns:1fr}
+
+  /* Tabs full width */
+  .phd{flex-direction:column;align-items:flex-start}
+  .tabs{width:100%;justify-content:space-between}
+  .tab{flex:1;text-align:center;padding:.36rem .5rem}
+
+  /* Numbers 2 col on mobile */
+  .ngr{grid-template-columns:1fr 1fr}
+
+  /* Footer */
+  footer{flex-direction:column;text-align:center}
+  .flks{justify-content:center}
+}
+@media(max-width:420px){
+  .hero-title{font-size:2.3rem}
+  .ngr{grid-template-columns:1fr}
+  .tabs{gap:.2rem}
+  .tab{font-size:.72rem;padding:.32rem .4rem}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- Mobile menu -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#skills" onclick="closeMob()">Skills</a>
+  <a href="#experience" onclick="closeMob()">Experience</a>
+  <a href="#projects" onclick="closeMob()">Projects</a>
+  <a href="#freelance" onclick="closeMob()">Freelance</a>
+  <a href="#education" onclick="closeMob()">Education</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+  <a href="mailto:basitup57@gmail.com" class="mcta" onclick="closeMob()">Hire Me →</a>
+</div>
+
+<!-- Nav -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">Abdul<span>Basit</span></a>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#freelance">Freelance</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="mailto:basitup57@gmail.com" class="nav-cta">Hire Me</a>
+  <button class="hamburger" id="hbg" onclick="toggleMob()" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge"><span class="bdot"></span> Available for Work</div>
+      <h1 class="hero-title">
+        <span class="line">Abdul</span>
+        <span class="line hl">Basit</span>
+        <span class="line ac">Web Developer</span>
+      </h1>
+      <p class="hero-sub">Building and optimizing 70+ fast, responsive websites. Specialized in WordPress, Page Speed Optimization, Core Web Vitals, SEO & automation — delivering measurable results for global clients.</p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn-p">View Projects ↓</a>
+        <a href="mailto:basitup57@gmail.com" class="btn-o">Get in Touch →</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="snum">70<span>+</span></div><div class="slbl">Websites Built</div></div>
+        <div><div class="snum">90<span>+</span></div><div class="slbl">PageSpeed Score</div></div>
+        <div><div class="snum">3<span>+</span></div><div class="slbl">Years Exp</div></div>
+      </div>
+    </div>
+    <div class="hero-vis">
+      <div class="av-wrap">
+        <div class="av-ring"><div class="av-inner"><span class="av-init">AB</span></div></div>
+        <div class="fp fp1"><span class="pd g"></span> PageSpeed 99/100</div>
+        <div class="fp fp2"><span class="pd p"></span> WordPress Expert</div>
+        <div class="fp fp3"><span class="pd k"></span> Core Web Vitals ✓</div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="dv"></div>
+
+<!-- ══ SKILLS ══ -->
+<section id="skills">
+  <div class="si">
+    <span class="sl rv">Expertise</span>
+    <h2 class="st rv d1">Technical <span>Skills</span></h2>
+    <p class="ss rv d2">A versatile toolkit spanning web development, performance optimization, automation, and data tools.</p>
+    <div class="skgr">
+      <div class="skc rv d1"><div class="skico">🌐</div><div class="sktit">Web Development</div><div class="skdesc">Building fast, responsive, conversion-focused websites using industry-leading platforms.</div><div class="tgs"><span class="tg p">WordPress</span><span class="tg p">Wix</span><span class="tg p">Squarespace</span><span class="tg p">GoHighLevel</span><span class="tg p">HTML/CSS</span></div></div>
+      <div class="skc rv d2"><div class="skico">⚡</div><div class="sktit">Page Speed Optimization</div><div class="skdesc">Achieving 90+ scores on mobile and desktop through advanced performance engineering.</div><div class="tgs"><span class="tg g">Core Web Vitals</span><span class="tg g">Caching</span><span class="tg g">CDN</span><span class="tg g">Lazy Loading</span><span class="tg g">GTmetrix</span></div></div>
+      <div class="skc rv d3"><div class="skico">🔍</div><div class="sktit">SEO & Automation</div><div class="skdesc">Technical SEO, automated sales funnels, CRM integrations, and eCommerce deployments.</div><div class="tgs"><span class="tg k">On-Page SEO</span><span class="tg k">WooCommerce</span><span class="tg k">GHL Funnels</span><span class="tg k">CRM</span></div></div>
+      <div class="skc rv d1"><div class="skico">🐍</div><div class="sktit">Python & Data</div><div class="skdesc">Web scraping, data analysis, automation scripts, and backend development with Python.</div><div class="tgs"><span class="tg p">Python</span><span class="tg p">Selenium</span><span class="tg p">Django/Flask</span><span class="tg p">Pandas</span><span class="tg p">Power BI</span></div></div>
+      <div class="skc rv d2"><div class="skico">🖥️</div><div class="sktit">Server & Hosting</div><div class="skdesc">VPS management, domain configuration, email setup, and server optimization for peak performance.</div><div class="tgs"><span class="tg g">VPS</span><span class="tg g">cPanel</span><span class="tg g">Cloudflare</span><span class="tg g">SSL</span></div></div>
+      <div class="skc rv d3"><div class="skico">📊</div><div class="sktit">Analytics & Reporting</div><div class="skdesc">Data-driven performance reports, before/after tracking, and business insights delivery.</div><div class="tgs"><span class="tg k">Power BI</span><span class="tg k">Seaborn</span><span class="tg k">OpenCV</span><span class="tg k">Beautiful Soup</span></div></div>
+    </div>
+  </div>
+</section>
+<div class="dv"></div>
+
+<!-- ══ EXPERIENCE ══ -->
+<section id="experience">
+  <div class="si">
+    <span class="sl rv">Career</span>
+    <h2 class="st rv d1">Work <span>Experience</span></h2>
+    <div class="tl">
+      <div class="exp rv">
+        <div class="edot"></div>
+        <div class="emeta"><span class="ep">Jan 2025 – Present</span><span class="er">Remote</span></div>
+        <div class="erole">WordPress Developer & Page Speed Optimization Specialist</div>
+        <div class="eco">Hashtag Media · Dubai, United Arab Emirates</div>
+        <ul class="eul">
+          <li>Improved website speed and performance metrics for international clients</li>
+          <li>Used Google PageSpeed Insights and GTmetrix to diagnose and resolve speed issues</li>
+          <li>Applied caching, lazy loading, and CDN integration for faster load times</li>
+          <li>Optimized images, CSS, JavaScript, and server settings</li>
+          <li>Delivered before-and-after performance reports to track results</li>
+        </ul>
+      </div>
+      <div class="exp rv d1">
+        <div class="edot"></div>
+        <div class="emeta"><span class="ep">Dec 2022 – Dec 2024</span><span class="er">Remote</span></div>
+        <div class="erole">WordPress Developer & IT Specialist</div>
+        <div class="eco">Tech-Scandinavia · Copenhagen, Denmark</div>
+        <ul class="eul">
+          <li>Developed 50+ custom websites using WordPress, Wix, and GoHighLevel</li>
+          <li>Managed VPS configurations, domain hosting, email setup, and WooCommerce deployments</li>
+          <li>Built automated sales funnels, landing pages, and CRM integrations in GHL</li>
+          <li>Improved Core Web Vitals across all client websites</li>
+          <li>Provided before-and-after performance reports to track results</li>
+        </ul>
+      </div>
+      <div class="exp rv d2">
+        <div class="edot"></div>
+        <div class="emeta"><span class="ep">2022</span></div>
+        <div class="erole">Front End Developer (Internship)</div>
+        <div class="eco">Multi Emerging Solutions Ltd · Islamabad, Pakistan</div>
+        <ul class="eul">
+          <li>Built responsive frontend interfaces using HTML, CSS, and JavaScript</li>
+          <li>Collaborated on UI development and responsive design projects</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="dv"></div>
+
+<!-- ══ PROJECTS ══ -->
+<section id="projects">
+  <div class="si">
+    <div class="phd">
+      <div>
+        <span class="sl rv">Portfolio</span>
+        <h2 class="st rv d1">Featured <span>Projects</span></h2>
+      </div>
+      <div class="tabs rv">
+        <button class="tab active" onclick="fp('all',this)">All</button>
+        <button class="tab" onclick="fp('dev',this)">WordPress Dev</button>
+        <button class="tab" onclick="fp('speed',this)">Speed Opt</button>
+      </div>
+    </div>
+    <div class="pgr" id="pg">
+
+      <div class="pc vis" data-c="dev"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0a1628,#1a2f50)"></div><div class="ptb"><span class="pb wp">WordPress</span></div><div class="ptico">🏗️</div><div class="ptnum">01</div></div><div class="pbd"><div class="pbn">Bay Builders</div><div class="pdc">Professional construction company website with responsive design, SEO, and conversion-focused landing pages.</div><div class="pft"><a href="https://baybuilders.com/" target="_blank" class="plnk">Visit Site →</a></div><div class="ptech"><span>WordPress</span><span>SEO</span><span>Responsive</span></div></div></div>
+
+      <div class="pc vis" data-c="dev speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0f1f1a,#1a3d30)"></div><div class="ptb"><span class="pb wp">WordPress</span><span class="pb sp">Speed Opt</span></div><div class="ptico">🚀</div><div class="ptnum">02</div></div><div class="pbd"><div class="pbn">IgnisHost</div><div class="pdc">Web hosting company site built and optimized for 90+ PageSpeed scores on mobile and desktop.</div><div class="pft"><a href="https://ignishost.com/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>WordPress</span><span>PageSpeed</span><span>Core Web Vitals</span></div></div></div>
+
+      <div class="pc vis" data-c="dev speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#1a0f28,#2d1a4a)"></div><div class="ptb"><span class="pb wp">WordPress</span><span class="pb sp">Speed Opt</span></div><div class="ptico">👗</div><div class="ptnum">03</div></div><div class="pbd"><div class="pbn">Vaneyo</div><div class="pdc">Microsoft keys eCommerce platform on WordPress with WooCommerce, tuned for blazing fast load times.</div><div class="pft"><a href="https://vaneyo.com/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>WooCommerce</span><span>SEO</span><span>Speed</span></div></div></div>
+
+      <div class="pc vis" data-c="dev speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0d1a10,#1a3520)"></div><div class="ptb"><span class="pb wp">WordPress</span><span class="pb sp">Speed Opt</span></div><div class="ptico">🔑</div><div class="ptnum">04</div></div><div class="pbd"><div class="pbn">GetDigiMarket</div><div class="pdc">Microsoft keys eCommerce store — built, SEO-optimized, and speed-tuned for 90+ PageSpeed scores.</div><div class="pft"><a href="https://getdigimarket.com/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>WordPress</span><span>WooCommerce</span><span>Speed</span></div></div></div>
+
+      <div class="pc vis" data-c="dev"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#1a1008,#3d2810)"></div><div class="ptb"><span class="pb wp">WordPress</span></div><div class="ptico">🍽️</div><div class="ptnum">05</div></div><div class="pbd"><div class="pbn">El Bocca</div><div class="pdc">Elegant restaurant website with menu showcasing, reservation UX, and mobile-first responsive design.</div><div class="pft"><a href="https://elbocca.com/" target="_blank" class="plnk">Visit Site →</a></div><div class="ptech"><span>WordPress</span><span>Custom Theme</span><span>Mobile-First</span></div></div></div>
+
+      <div class="pc vis" data-c="dev"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0f1a10,#1a3020)"></div><div class="ptb"><span class="pb wp">WordPress</span></div><div class="ptico">✈️</div><div class="ptnum">06</div></div><div class="pbd"><div class="pbn">Northern Spain Travel</div><div class="pdc">Travel & tourism website with rich content, tour listings, and booking UX for Northern Spain.</div><div class="pft"><a href="https://northernspaintravel.com/" target="_blank" class="plnk">Visit Site →</a></div><div class="ptech"><span>WordPress</span><span>SEO</span><span>UX Design</span></div></div></div>
+
+      <div class="pc vis" data-c="dev"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0a1a0a,#182818)"></div><div class="ptb"><span class="pb wp">WordPress</span></div><div class="ptico">🐛</div><div class="ptnum">07</div></div><div class="pbd"><div class="pbn">Bug Lady</div><div class="pdc">Pest control business website with service pages, local SEO, and lead generation forms.</div><div class="pft"><a href="https://buglady.com/" target="_blank" class="plnk">Visit Site →</a></div><div class="ptech"><span>WordPress</span><span>Local SEO</span><span>Lead Gen</span></div></div></div>
+
+      <div class="pc vis" data-c="dev"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#1a1200,#382800)"></div><div class="ptb"><span class="pb wp">WordPress</span></div><div class="ptico">🚗</div><div class="ptnum">08</div></div><div class="pbd"><div class="pbn">TMS Billings</div><div class="pdc">Transport & logistics company website with services showcase, SEO, and professional responsive design.</div><div class="pft"><a href="https://tmsbillings.com/" target="_blank" class="plnk">Visit Site →</a></div><div class="ptech"><span>WordPress</span><span>SEO</span><span>Responsive</span></div></div></div>
+
+      <div class="pc vis" data-c="dev"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#16100a,#2e1f0f)"></div><div class="ptb"><span class="pb wp">WordPress</span></div><div class="ptico">🔫</div><div class="ptnum">09</div></div><div class="pbd"><div class="pbn">Accurate Gun Auctions</div><div class="pdc">Online auction platform for firearms with listing management, bidding system, and compliance-focused design.</div><div class="pft"><a href="https://accurategunauctions.com/" target="_blank" class="plnk">Visit Site →</a></div><div class="ptech"><span>WordPress</span><span>eCommerce</span><span>Custom Dev</span></div></div></div>
+
+      <div class="pc vis" data-c="dev"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#100f1a,#1e1c33)"></div><div class="ptb"><span class="pb wp">WordPress</span></div><div class="ptico">🍴</div><div class="ptnum">10</div></div><div class="pbd"><div class="pbn">Bistro Hire</div><div class="pdc">Catering & hospitality staffing agency with clean branding, booking flows, and responsive mobile experience.</div><div class="pft"><a href="https://bistrohire.com/" target="_blank" class="plnk">Visit Site →</a></div><div class="ptech"><span>WordPress</span><span>Responsive</span><span>Booking UX</span></div></div></div>
+
+      <div class="pc vis" data-c="dev"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0a0f1a,#0f1f38)"></div><div class="ptb"><span class="pb wp">WordPress</span></div><div class="ptico">🎯</div><div class="ptnum">11</div></div><div class="pbd"><div class="pbn">SO! Homepage</div><div class="pdc">Custom homepage design for SO! brand — responsive layout, brand-aligned visuals, and smooth UX flow.</div><div class="pft"><span style="font-size:.74rem;color:var(--text3)">Private Project</span></div><div class="ptech"><span>WordPress</span><span>Custom Design</span><span>Responsive</span></div></div></div>
+
+      <!-- Speed only -->
+      <div class="pc vis" data-c="speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0a1a18,#0f2e28)"></div><div class="ptb"><span class="pb sp">Speed Opt</span></div><div class="ptico">⚡</div><div class="ptnum">12</div></div><div class="pbd"><div class="pbn">Scrolliverse</div><div class="pdc">Full Core Web Vitals optimization achieving 90+ scores on mobile and desktop with advanced caching strategies.</div><div class="pft"><a href="https://scrolliverse.com/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>PageSpeed</span><span>Caching</span><span>CDN</span></div></div></div>
+
+      <div class="pc vis" data-c="speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#1a0a10,#331020)"></div><div class="ptb"><span class="pb sp">Speed Opt</span></div><div class="ptico">📢</div><div class="ptnum">13</div></div><div class="pbd"><div class="pbn">Hashtag Media</div><div class="pdc">Agency website optimized to 90+ scores — image compression, Cloudflare CDN, and render-blocking fixes.</div><div class="pft"><a href="https://hashtagmedia.ae/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>Cloudflare</span><span>Image Opt</span><span>Core Web Vitals</span></div></div></div>
+
+      <div class="pc vis" data-c="speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#18100a,#321f10)"></div><div class="ptb"><span class="pb sp">Speed Opt</span></div><div class="ptico">🎒</div><div class="ptnum">14</div></div><div class="pbd"><div class="pbn">Backpacks Wizard</div><div class="pdc">Affiliate content site — dramatic LCP and CLS improvements boosting organic rankings and user experience.</div><div class="pft"><a href="https://backpackswizard.com/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>Core Web Vitals</span><span>LCP</span><span>CLS Fix</span></div></div></div>
+
+      <div class="pc vis" data-c="speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0c0a18,#1a1530)"></div><div class="ptb"><span class="pb sp">Speed Opt</span></div><div class="ptico">🎭</div><div class="ptnum">15</div></div><div class="pbd"><div class="pbn">The Acting Masters</div><div class="pdc">Performance arts school site optimized to 90+ — lazy loading, image compression, and JS minification.</div><div class="pft"><a href="https://theactingmasters.com/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>Image Opt</span><span>JS Minify</span><span>Lazy Load</span></div></div></div>
+
+      <div class="pc vis" data-c="speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0a180f,#14301e)"></div><div class="ptb"><span class="pb sp">Speed Opt</span></div><div class="ptico">🎨</div><div class="ptnum">16</div></div><div class="pbd"><div class="pbn">King Murals</div><div class="pdc">UK mural artist portfolio optimized with WebP images, critical CSS, and server-side caching for blazing speeds.</div><div class="pft"><a href="https://kingmurals.co.uk/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>WebP</span><span>Critical CSS</span><span>Server Cache</span></div></div></div>
+
+      <div class="pc vis" data-c="speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#0e0a18,#1c1530)"></div><div class="ptb"><span class="pb sp">Speed Opt</span></div><div class="ptico">🍹</div><div class="ptnum">17</div></div><div class="pbd"><div class="pbn">Drinks Everyday</div><div class="pdc">Beverages brand site — full performance audit and optimization achieving 90+ on mobile and desktop.</div><div class="pft"><a href="https://drinkseveryday.com/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>PageSpeed</span><span>Caching</span><span>CDN</span></div></div></div>
+
+      <div class="pc vis" data-c="speed"><div class="pt"><div class="ptbg" style="background:linear-gradient(135deg,#181200,#302200)"></div><div class="ptb"><span class="pb sp">Speed Opt</span></div><div class="ptico">💡</div><div class="ptnum">18</div></div><div class="pbd"><div class="pbn">LED Lights Help</div><div class="pdc">Lighting info site optimized to 90+ — render-blocking elimination, font optimization, and Cloudflare caching.</div><div class="pft"><a href="https://ledlightshelp.com/" target="_blank" class="plnk">Visit Site →</a><span class="pb sc">90+ Score</span></div><div class="ptech"><span>Cloudflare</span><span>Font Opt</span><span>Render Fix</span></div></div></div>
+
+    </div>
+  </div>
+</section>
+<div class="dv"></div>
+
+<!-- ══ FREELANCE ══ -->
+<section id="freelance">
+  <div class="si">
+    <span class="sl rv">Independent Work</span>
+    <h2 class="st rv d1">Freelance & <span>Academic Projects</span></h2>
+    <p class="ss rv d2">Self-initiated and client-driven projects showcasing Python automation, web scraping, and academic engineering.</p>
+    <div class="flgr">
+      <div class="flc rv d1">
+        <div class="fltop">
+          <div class="flico">🚛</div>
+          <div>
+            <div class="fltit">FMCSA MC/MX Company Data Scraper</div>
+            <div class="fltype">Freelance · Python & Selenium Automation</div>
+          </div>
+        </div>
+        <div class="flobj">Developed an automated system to collect trucking company data from the FMCSA SAFER website using MC/MX numbers — filtering only active, authorized carriers and delivering clean structured output.</div>
+        <ul class="flach">
+          <li>Built a reliable scraper filtering inactive companies, keeping only active authorized carriers</li>
+          <li>Extracted company name, phone number, mailing address, and email from thousands of records</li>
+          <li>Added proxy support, wait handling, and robust error handling for stable long-running scraping</li>
+          <li>Delivered structured output directly to Excel for immediate client use</li>
+        </ul>
+        <div class="flst"><span>Python</span><span>Selenium</span><span>Excel</span><span>Proxy Handling</span><span>Error Handling</span></div>
+      </div>
+      <div class="flc rv d2">
+        <div class="fltop">
+          <div class="flico">🔎</div>
+          <div>
+            <div class="fltit">Keyword-Based Search Engine for Text Documents</div>
+            <div class="fltype">Academic Project · Virtual University of Pakistan</div>
+          </div>
+        </div>
+        <div class="flobj">Built a web-based search engine to help users quickly find relevant information from uploaded text documents using keywords and phrases — with fast indexing and a clean responsive UI.</div>
+        <ul class="flach">
+          <li>Users can upload documents and search them instantly with accurate indexed results</li>
+          <li>Implemented relevance ranking — most relevant results shown first</li>
+          <li>Added keyword highlighting, document preview, and download option</li>
+          <li>Designed a simple, responsive interface for smooth cross-device experience</li>
+        </ul>
+        <div class="flst"><span>Python</span><span>Flask</span><span>SQLite</span><span>Whoosh</span><span>HTML/CSS</span><span>JavaScript</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="dv"></div>
+
+<!-- ══ NUMBERS ══ -->
+<section id="numbers">
+  <div class="si">
+    <span class="sl rv">Impact</span>
+    <h2 class="st rv d1">By the <span>Numbers</span></h2>
+    <div class="ngr">
+      <div class="nc rv d1"><div class="nv pu" data-count="70">0</div><div class="np" style="color:var(--accent)">+</div><div class="nl">Websites Built & Deployed</div></div>
+      <div class="nc rv d2"><div class="nv gr" data-count="10">0</div><div class="np" style="color:var(--accent3)">+</div><div class="nl">Sites with 90+ PageSpeed</div></div>
+      <div class="nc rv d3"><div class="nv pk" data-count="3">0</div><div class="np" style="color:var(--accent2)">+</div><div class="nl">Countries Served Remotely</div></div>
+      <div class="nc rv d4"><div class="nv pu" data-count="50">0</div><div class="np" style="color:var(--accent)">+</div><div class="nl">Custom WordPress Sites</div></div>
+    </div>
+  </div>
+</section>
+<div class="dv"></div>
+
+<!-- ══ EDUCATION ══ -->
+<section id="education">
+  <div class="si">
+    <span class="sl rv">Background</span>
+    <h2 class="st rv d1">Education & <span>Certifications</span></h2>
+    <div class="edgr">
+      <div class="edc rv d1"><div class="edtype">📚 Degree</div><div class="edtit">Bachelor of Science in Information Technology</div><div class="edsch">Virtual University of Pakistan</div><div class="edper">Sep 2021 – Mar 2026</div></div>
+      <div class="edc rv d2"><div class="edtype">🏆 Certificate</div><div class="edtit">IT — Web Graphics & Web Development</div><div class="edsch">NAVTTC — National Vocational & Technical Training Commission</div><div class="edper">2022</div></div>
+      <div class="edc rv d3"><div class="edtype">💼 Internship</div><div class="edtit">Front End Developer</div><div class="edsch">Multi Emerging Solutions Ltd · Islamabad, Pakistan</div><div class="edper">2022</div></div>
+    </div>
+  </div>
+</section>
+<div class="dv"></div>
+
+<!-- ══ CONTACT ══ -->
+<section id="contact">
+  <div class="si">
+    <div class="conw">
+      <div>
+        <span class="sl rv">Let's Connect</span>
+        <h2 class="st rv d1">Get in <span>Touch</span></h2>
+        <p class="ss rv d2">Ready to build something fast and stunning? Let's talk about your project.</p>
+        <div class="conitems">
+          <a href="mailto:basitup57@gmail.com" class="coni rv d1"><div class="conico">📧</div><div><div class="conlbl">Email</div><div class="conval">basitup57@gmail.com</div></div><span style="color:var(--text3);margin-left:auto">→</span></a>
+          <a href="tel:+923131707889" class="coni rv d2"><div class="conico">📱</div><div><div class="conlbl">Phone</div><div class="conval">+92 313 170 7889</div></div><span style="color:var(--text3);margin-left:auto">→</span></a>
+          <a href="https://www.linkedin.com/in/abdulbasit-689209248/" target="_blank" class="coni rv d3"><div class="conico">💼</div><div><div class="conlbl">LinkedIn</div><div class="conval">linkedin.com/in/abdulbasit</div></div><span style="color:var(--text3);margin-left:auto">→</span></a>
+          <div class="coni rv d4" style="cursor:default"><div class="conico">📍</div><div><div class="conlbl">Location</div><div class="conval">DHA Phase 5, Islamabad, Pakistan</div></div></div>
+        </div>
+      </div>
+      <div class="concta rv d2">
+        <div style="font-size:2.4rem;margin-bottom:.9rem">🚀</div>
+        <div class="conctit">Let's Build Something <span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Exceptional</span></div>
+        <p class="concsu">Whether you need a blazing-fast website, Core Web Vitals optimization, or a full WordPress project — I'm here to deliver results that matter.</p>
+        <a href="mailto:basitup57@gmail.com" class="conbtn">Start a Project →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="fbr">Abdul<span>Basit</span></div>
+  <div class="fcp">© 2026 Abdul Basit · Web Developer · Islamabad, Pakistan</div>
+  <div class="flks">
+    <a href="mailto:basitup57@gmail.com">Email</a>
+    <a href="https://www.linkedin.com/in/abdulbasit-689209248/" target="_blank">LinkedIn</a>
+    <a href="#hero">Top ↑</a>
+  </div>
+</footer>
+
+<script>
+// Cursor (desktop only)
+if(window.matchMedia('(hover:hover)').matches){
+  const C=document.getElementById('cursor'),T=document.getElementById('cursor-trail');
+  let mx=0,my=0,tx=0,ty=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;C.style.left=mx+'px';C.style.top=my+'px'});
+  (function loop(){tx+=(mx-tx)*.12;ty+=(my-ty)*.12;T.style.left=tx+'px';T.style.top=ty+'px';requestAnimationFrame(loop)})();
+  document.querySelectorAll('a,button,.pc,.skc,.flc').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{C.style.width='18px';C.style.height='18px';T.style.width='52px';T.style.height='52px'});
+    el.addEventListener('mouseleave',()=>{C.style.width='10px';C.style.height='10px';T.style.width='36px';T.style.height='36px'});
+  });
+}
+
+// Nav scroll
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>50),{passive:true});
+
+// Mobile menu
+function toggleMob(){
+  document.getElementById('hbg').classList.toggle('open');
+  document.getElementById('mobMenu').classList.toggle('open');
+  document.body.style.overflow=document.getElementById('mobMenu').classList.contains('open')?'hidden':'';
+}
+function closeMob(){
+  document.getElementById('hbg').classList.remove('open');
+  document.getElementById('mobMenu').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// Scroll reveal
+document.querySelectorAll('.rv').forEach(el=>{
+  new IntersectionObserver(([e])=>{if(e.isIntersecting){el.classList.add('on');}},{threshold:.08}).observe(el);
+});
+
+// Count-up
+document.querySelectorAll('[data-count]').forEach(el=>{
+  new IntersectionObserver(([e])=>{
+    if(e.isIntersecting){
+      const t=+el.dataset.count,dur=1400,s=performance.now();
+      (function step(now){const p=Math.min((now-s)/dur,1);el.textContent=Math.floor(p*t);if(p<1)requestAnimationFrame(step);})(s);
+    }
+  },{threshold:.5}).observe(el);
+});
+
+// Project filter
+function fp(cat,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.pc').forEach(c=>{
+    c.classList.toggle('vis',cat==='all'||c.dataset.c.includes(cat));
+  });
+}
+</script>
+</body>
+</html>
